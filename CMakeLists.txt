@@ -60,6 +60,13 @@ configure_file(
 function(config_library target)
   target_sources(${target} PRIVATE ${LLHTTP_SOURCES} ${LLHTTP_HEADERS})
 
+  # Enable the runtime SSE4.2 dispatch in api.c only where the second object
+  # (llhttp_sse42.c) is also compiled, so a build without it keeps the baseline
+  # path and does not reference llhttp__internal_execute_sse42.
+  if(NOT MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64|AMD64)$")
+    target_compile_definitions(${target} PRIVATE LLHTTP_SSE42_DISPATCH)
+  endif()
+
   target_include_directories(${target} PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>

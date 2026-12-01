@@ -26,6 +26,9 @@
         # api.c is then compiled out and the symbol is not referenced).
         ['OS!="win" and (target_arch=="x64" or target_arch=="x86_64")', {
           'dependencies': [ 'llhttp_sse42' ],
+          # Enables the dispatch in api.c; defined only here, where the second
+          # object is also built, so other consumers keep the baseline path.
+          'defines': [ 'LLHTTP_SSE42_DISPATCH' ],
         }],
       ],
     },

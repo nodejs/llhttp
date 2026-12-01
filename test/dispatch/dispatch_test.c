@@ -20,6 +20,19 @@
 
 #include "llhttp.h"
 
+/* When the library is built with the SSE4.2 dispatch (LLHTTP_SSE42_DISPATCH,
+ * set by the Makefile/CMake/gyp on x86-64), expose the internal entry point of
+ * the -msse4.2 instantiation so the test can drive it directly and confirm it
+ * is linked and correct -- otherwise the test would pass on the baseline path
+ * alone and never actually prove the SSE4.2 path works. */
+#if defined(LLHTTP_SSE42_DISPATCH) && \
+    (defined(__x86_64__) || defined(_M_X64)) && !defined(__SSE4_2__) && \
+    !defined(_MSC_VER) && (defined(__GNUC__) || defined(__clang__))
+#define LLHTTP_HAVE_SSE42_ENTRY 1
+llhttp_errno_t llhttp__internal_execute_sse42(llhttp_t* state, const char* p,
+                                              const char* endp);
+#endif
+
 static const char kRequest[] =
     "GET /de/catalog?q=widget&page=2 HTTP/1.1\r\n"
     "Host: shop.example.de\r\n"
@@ -112,6 +125,23 @@ static int run(counters_t* c, int chunked) {
   return (int) llhttp_execute(&parser, kRequest, len);
 }
 
+#ifdef LLHTTP_HAVE_SSE42_ENTRY
+/* Drive the SSE4.2 instantiation directly (llhttp_execute dispatches to this
+ * same entry on SSE4.2-capable CPUs). Single shot, so the SSE span scanners
+ * run. */
+static int run_sse42(counters_t* c) {
+  llhttp_settings_t settings;
+  llhttp_t parser;
+  size_t len = sizeof(kRequest) - 1;
+
+  init_settings(&settings);
+  llhttp_init(&parser, HTTP_REQUEST, &settings);
+  memset(c, 0, sizeof(*c));
+  parser.data = c;
+  return (int) llhttp__internal_execute_sse42(&parser, kRequest, kRequest + len);
+}
+#endif
+
 static int eq(const counters_t* a, const counters_t* b) {
   return a->messages == b->messages &&
          a->headers == b->headers &&
@@ -153,7 +183,30 @@ int main(void) {
     return 1;
   }
 
-  printf("dispatch test OK: 1 message, %d headers, url=%zu, values=%zu bytes\n",
+#ifdef LLHTTP_HAVE_SSE42_ENTRY
+  if (__builtin_cpu_supports("sse4.2")) {
+    /* The library has the dispatch and this CPU supports SSE4.2, so the
+     * single-shot run above took the SSE4.2 path. Confirm that instantiation
+     * is linked and parses identically to the baseline. */
+    counters_t sse;
+    int err_sse = run_sse42(&sse);
+    if (err_sse != (int) HPE_OK) {
+      fprintf(stderr, "SSE4.2 instantiation parse failed: %d\n", err_sse);
+      return 1;
+    }
+    if (!eq(&one_shot, &sse)) {
+      fprintf(stderr, "SSE4.2 instantiation diverged from the baseline parse\n");
+      return 1;
+    }
+    printf("dispatch test OK: SSE4.2 path exercised and matches baseline; ");
+  } else {
+    printf("dispatch test OK (CPU lacks SSE4.2, baseline path): ");
+  }
+#else
+  printf("dispatch test OK (no SSE4.2 dispatch in this build): ");
+#endif
+
+  printf("1 message, %d headers, url=%zu, values=%zu bytes\n",
          one_shot.headers, one_shot.url_len, one_shot.header_value_len);
   return 0;
 }

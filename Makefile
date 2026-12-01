@@ -11,13 +11,23 @@ endif
 
 INCLUDES += -Ibuild/
 
-# On x86-64, also build a second instantiation of the generated parser with
-# -msse4.2 so llhttp_execute() can select the SSE4.2 span scanners at runtime
-# (see src/native/api.c). The default build passes no -march, so without this
-# the SSE4.2 code generated under `#ifdef __SSE4_2__` is never compiled in.
-ARCH ?= $(shell uname -m)
-ifneq (,$(filter $(ARCH),x86_64 amd64 AMD64))
+# On x86-64 (non-Windows), also build a second instantiation of the generated
+# parser with -msse4.2 so llhttp_execute() can select the SSE4.2 span scanners
+# at runtime (see src/native/api.c). The default build passes no -march, so the
+# SSE4.2 code generated under `#ifdef __SSE4_2__` is otherwise never compiled
+# in. LLHTTP_SSE42_DISPATCH enables the dispatch in api.c and is defined only
+# here, where the second object is also built. Detect the *target* from the
+# compiler, not the host (uname -m), so a cross-compile (e.g. CLANG with
+# --target=aarch64-...) does not add an x86-only object. Windows/MSVC is
+# skipped (no __builtin_cpu_supports), matching the CMake and gyp builds.
+TARGET_MACHINE ?= $(shell $(CLANG) $(CFLAGS) -dumpmachine 2>/dev/null)
+TARGET_CPU := $(firstword $(subst -, ,$(TARGET_MACHINE)))
+IS_WINDOWS := $(or $(findstring windows,$(TARGET_MACHINE)),$(findstring mingw,$(TARGET_MACHINE)))
+ifeq (,$(IS_WINDOWS))
+ifneq (,$(filter $(TARGET_CPU),x86_64 amd64))
 	SSE42_OBJ = build/c/llhttp_sse42.o
+	CFLAGS += -DLLHTTP_SSE42_DISPATCH
+endif
 endif
 
 INSTALL ?= install
