@@ -32,6 +32,7 @@ endif
 
 INSTALL ?= install
 PREFIX ?= /usr/local
+BINDIR = $(PREFIX)/bin
 LIBDIR = $(PREFIX)/lib
 INCLUDEDIR = $(PREFIX)/include
 
@@ -49,6 +50,15 @@ build/libllhttp.so: build/c/llhttp.o $(SSE42_OBJ) build/native/api.o \
 build/libllhttp.a: build/c/llhttp.o $(SSE42_OBJ) build/native/api.o \
 		build/native/http.o
 	$(AR) rcs $@ build/c/llhttp.o $(SSE42_OBJ) build/native/api.o build/native/http.o
+
+build/libllhttp.pc: libllhttp.pc.in package.json
+	mkdir -p build
+	sed -e 's|@CMAKE_INSTALL_PREFIX@|$(PREFIX)|g' \
+		-e 's|@CMAKE_INSTALL_FULL_BINDIR@|$(BINDIR)|g' \
+		-e 's|@CMAKE_INSTALL_FULL_LIBDIR@|$(LIBDIR)|g' \
+		-e 's|@CMAKE_INSTALL_FULL_INCLUDEDIR@|$(INCLUDEDIR)|g' \
+		-e "s|@PROJECT_VERSION@|$$(node -p "require('./package.json').version")|g" \
+		$< > $@
 
 build/c/llhttp.o: build/c/llhttp.c
 	$(CLANG) $(CFLAGS) $(INCLUDES) -c $< -o $@
@@ -120,11 +130,14 @@ test-c: build/libllhttp.a
 		build/libllhttp.a -o build/dispatch_test
 	./build/dispatch_test
 
-install: build/libllhttp.a build/libllhttp.so
+install: build/libllhttp.a build/libllhttp.so build/libllhttp.pc
 	$(INSTALL) -d $(DESTDIR)$(INCLUDEDIR)
 	$(INSTALL) -d $(DESTDIR)$(LIBDIR)
+	$(INSTALL) -d $(DESTDIR)$(LIBDIR)/pkgconfig
 	$(INSTALL) -C build/llhttp.h $(DESTDIR)$(INCLUDEDIR)/llhttp.h
 	$(INSTALL) -C build/libllhttp.a $(DESTDIR)$(LIBDIR)/libllhttp.a
 	$(INSTALL) build/libllhttp.so $(DESTDIR)$(LIBDIR)/libllhttp.so
+	$(INSTALL) -m 644 build/libllhttp.pc $(DESTDIR)$(LIBDIR)/pkgconfig/libllhttp.pc
 
-.PHONY: all generate clean release postversion github-release test-c
+# Regenerate pkg-config metadata when installation paths change.
+.PHONY: all generate clean release postversion github-release test-c install build/libllhttp.pc
