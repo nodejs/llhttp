@@ -1,0 +1,7 @@
+changelog:
+  exclude:
+    labels:
+      - dependencies
+      - skip-changelog
+    authors:
+      - "dependabot[bot]"
