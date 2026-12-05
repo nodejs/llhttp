@@ -30,9 +30,9 @@ option(LLHTTP_BUILD_STATIC_LIBS "Build static libraries (.lib/.a)" OFF)
 
 # Source code
 set(LLHTTP_SOURCES
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/llhttp.c
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/http.c
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/api.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/build/c/llhttp.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/native/http.c
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/native/api.c
 )
 
 set(LLHTTP_HEADERS
