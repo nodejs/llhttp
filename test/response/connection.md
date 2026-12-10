@@ -107,6 +107,41 @@ off=59 version complete
 off=64 len=2 span[status]="OK"
 ```
 
+## HTTP/1.0 with `Proxy-Connection: keep-alive` and `Connection: close`
+
+`Proxy-Connection` is parsed as `Connection`, so the `keep-alive` it carries
+must not cancel the `close` of the following header field.
+
+<!-- meta={"type": "response"} -->
+```http
+HTTP/1.0 204 No content
+Proxy-Connection: keep-alive
+Connection: close
+
+HTTP/1.0 200 OK
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.0"
+off=8 version complete
+off=13 len=10 span[status]="No content"
+off=25 status complete
+off=25 len=16 span[header_field]="Proxy-Connection"
+off=42 header_field complete
+off=43 len=10 span[header_value]="keep-alive"
+off=55 header_value complete
+off=55 len=10 span[header_field]="Connection"
+off=66 header_field complete
+off=67 len=5 span[header_value]="close"
+off=74 header_value complete
+off=76 headers complete status=204 v=1/0 flags=3 content_length=0
+off=76 message complete
+off=77 error code=5 reason="Data after `Connection: close`"
+```
+
 ## HTTP/1.1 with EOF-terminated 200 status
 
 There is no `Content-Length` in this response, so even though the
