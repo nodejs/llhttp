@@ -92,7 +92,7 @@ void llhttp__test_init_response_lenient_all(llparse_t* s) {
     LENIENT_HEADERS | LENIENT_CHUNKED_LENGTH | LENIENT_KEEP_ALIVE |
     LENIENT_TRANSFER_ENCODING | LENIENT_VERSION | LENIENT_DATA_AFTER_CLOSE |
     LENIENT_OPTIONAL_LF_AFTER_CR | LENIENT_OPTIONAL_CR_BEFORE_LF |
-    LENIENT_OPTIONAL_CRLF_AFTER_CHUNK;
+    LENIENT_OPTIONAL_CRLF_AFTER_CHUNK | LENIENT_OPTIONAL_SP_AFTER_STATUS;
 }
 
 
@@ -199,11 +199,6 @@ void llhttp__test_init_request_lenient_header_value_relaxed(llparse_t* s) {
 void llhttp__test_init_response_lenient_header_value_relaxed(llparse_t* s) {
   llhttp__test_init_response(s);
   s->lenient_flags |= LENIENT_HEADER_VALUE_RELAXED;
-}
-
-void llhttp__test_init_request_lenient_optional_sp_after_status(llparse_t* s) {
-  llhttp__test_init_request(s);
-  s->lenient_flags |= LENIENT_OPTIONAL_SP_AFTER_STATUS;
 }
 
 void llhttp__test_init_response_lenient_optional_sp_after_status(llparse_t* s) {

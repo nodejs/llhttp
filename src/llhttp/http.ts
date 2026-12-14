@@ -40,6 +40,7 @@ const NODES = [
   'res_status_code_digit_2',
   'res_status_code_digit_3',
   'res_status_trailing_space',
+  'res_status_no_reason',
   'res_status_start',
   'res_status',
   'res_line_almost_done',
@@ -400,10 +401,22 @@ export class HTTP {
       .otherwise(
         this.testLenientFlags(
           LENIENT_FLAGS.OPTIONAL_SP_AFTER_STATUS,
-          { 1: n('res_line_almost_done') },
-          p.error(ERROR.INVALID_STATUS, 'Invalid response status')
-        )
+          { 1: n('res_status_no_reason') },
+          p.error(ERROR.INVALID_STATUS, 'Invalid response status'),
+        ),
       );
+
+    // LENIENT.OPTIONAL_SP_AFTER_STATUS: status line ends right after the code
+    n('res_status_no_reason')
+      .match('\r', n('res_line_almost_done'))
+      .match(
+        '\n',
+        checkIfAllowLFWithoutCR(
+          onStatusComplete,
+          p.error(ERROR.CR_EXPECTED, 'Missing expected CR after response line'),
+        ),
+      )
+      .otherwise(p.error(ERROR.INVALID_STATUS, 'Invalid response status'));
 
     n('res_status_start')
       .otherwise(span.status.start(n('res_status')));
