@@ -251,6 +251,7 @@ run('response/transfer-encoding');
 run('response/invalid');
 run('response/finish');
 run('response/lenient-version');
+run('response/lenient-optional-sp-after-status');
 run('response/pausing');
 run('response/pipelining');
 
