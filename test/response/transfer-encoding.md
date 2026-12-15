@@ -213,6 +213,38 @@ off=77 len=1 span[body]=cr
 off=78 len=1 span[body]=lf
 ```
 
+## `Connection` in trailers
+
+<!-- meta={"type": "response"} -->
+```http
+HTTP/1.0 200 OK
+Transfer-Encoding: chunked
+
+0
+Connection: keep-alive
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.0"
+off=8 version complete
+off=13 len=2 span[status]="OK"
+off=17 status complete
+off=17 len=17 span[header_field]="Transfer-Encoding"
+off=35 header_field complete
+off=36 len=7 span[header_value]="chunked"
+off=45 header_value complete
+off=47 headers complete status=200 v=1/0 flags=208 content_length=0
+off=50 chunk header len=0
+off=50 len=10 span[header_field]="Connection"
+off=61 header_field complete
+off=61 error code=10 reason="Unexpected header field in trailers"
+```
+
 ## Chunk extensions
 
 <!-- meta={"type": "response"} -->

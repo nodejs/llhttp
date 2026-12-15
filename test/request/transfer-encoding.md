@@ -288,6 +288,74 @@ off=134 chunk complete
 off=134 message complete
 ```
 
+### `Connection` in trailers
+
+<!-- meta={"type": "request"} -->
+```http
+POST /trailer_connection HTTP/1.0
+Transfer-Encoding: chunked
+
+0
+Connection: keep-alive
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=19 span[url]="/trailer_connection"
+off=25 url complete
+off=25 len=4 span[protocol]="HTTP"
+off=29 protocol complete
+off=30 len=3 span[version]="1.0"
+off=33 version complete
+off=35 len=17 span[header_field]="Transfer-Encoding"
+off=53 header_field complete
+off=54 len=7 span[header_value]="chunked"
+off=63 header_value complete
+off=65 headers complete method=3 v=1/0 flags=208 content_length=0
+off=68 chunk header len=0
+off=68 len=10 span[header_field]="Connection"
+off=79 header_field complete
+off=79 error code=10 reason="Unexpected header field in trailers"
+```
+
+### `Content-Length` in trailers
+
+<!-- meta={"type": "request"} -->
+```http
+POST /trailer_content_length HTTP/1.1
+Transfer-Encoding: chunked
+
+0
+Content-Length: 5
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=23 span[url]="/trailer_content_length"
+off=29 url complete
+off=29 len=4 span[protocol]="HTTP"
+off=33 protocol complete
+off=34 len=3 span[version]="1.1"
+off=37 version complete
+off=39 len=17 span[header_field]="Transfer-Encoding"
+off=57 header_field complete
+off=58 len=7 span[header_value]="chunked"
+off=67 header_value complete
+off=69 headers complete method=3 v=1/1 flags=208 content_length=0
+off=72 chunk header len=0
+off=72 len=14 span[header_field]="Content-Length"
+off=87 header_field complete
+off=87 error code=10 reason="Unexpected header field in trailers"
+```
+
 ### Chunk extensions
 
 <!-- meta={"type": "request"} -->
