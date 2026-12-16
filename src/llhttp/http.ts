@@ -1148,7 +1148,7 @@ export class HTTP {
     // Check if we'd like to keep-alive
     n('cleanup')
       .otherwise(p.invoke(callback.afterMessageComplete, {
-        1: this.update('content_length', 0, n('restart')),
+        1: n('restart'),
       }, this.update('finish', FINISH.SAFE, lenientClose)));
 
     const lenientDiscardAfterClose = this.testLenientFlags(LENIENT_FLAGS.DATA_AFTER_CLOSE, {
@@ -1161,8 +1161,9 @@ export class HTTP {
 
     n('restart')
       .otherwise(
-        this.update('initial_message_completed', 1, this.update('finish', FINISH.SAFE, n('start')),
-        ));
+        this.update('content_length', 0,
+          this.update('initial_message_completed', 1, this.update('finish', FINISH.SAFE, n('start')),
+          )));
   }
 
   private headersCompleted(): Node {
