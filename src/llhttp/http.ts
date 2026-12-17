@@ -534,7 +534,7 @@ export class HTTP {
       .match(
         '\n',
         checkIfAllowLFWithoutCR(
-          n('req_http_complete_crlf'),
+          n('headers_start'),
           p.error(ERROR.INVALID_VERSION, 'Expected CRLF after version'),
         ),
       )

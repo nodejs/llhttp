@@ -461,6 +461,32 @@ off=25 len=3 span[header_value]="abc"
 off=28 error code=25 reason="Missing expected CR after header value"
 ```
 
+## Bare LF after HTTP version (lenient)
+
+<!-- meta={"type": "request-lenient-optional-cr-before-lf"} -->
+
+```http
+GET / HTTP/1.1\nHost: foo\r\n\r\n
+```
+
+```log
+off=0 message begin
+off=0 len=3 span[method]="GET"
+off=3 method complete
+off=4 len=1 span[url]="/"
+off=6 url complete
+off=6 len=4 span[protocol]="HTTP"
+off=10 protocol complete
+off=11 len=3 span[version]="1.1"
+off=14 version complete
+off=15 len=4 span[header_field]="Host"
+off=20 header_field complete
+off=21 len=3 span[header_value]="foo"
+off=26 header_value complete
+off=28 headers complete method=1 v=1/1 flags=0 content_length=0
+off=28 message complete
+```
+
 ## No LF after CR
 
 <!-- meta={"type":"request"} -->
