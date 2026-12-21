@@ -72,6 +72,7 @@ build/native/%.o: src/native/%.c build/llhttp.h src/native/api.h \
 
 build/llhttp.h: generate
 build/c/llhttp.c: generate
+build/c/llhttp_sse42.c build/c/llhttp_sse42_rename.h: generate
 
 build/native:
 	mkdir -p build/native
