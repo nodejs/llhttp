@@ -284,6 +284,26 @@ off=8 version complete
 off=10 error code=13 reason="Invalid status code"
 ```
 
+### Control character in reason-phrase
+
+<!-- meta={"type": "response"} -->
+```http
+HTTP/1.1 200 OK\fevil
+Content-Length: 0
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.1"
+off=8 version complete
+off=13 len=2 span[status]="OK"
+off=15 error code=13 reason="Invalid character in response status"
+```
+
 ### Only LFs present and no body
 
 <!-- meta={"type": "response"} -->
