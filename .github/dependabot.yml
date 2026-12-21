@@ -25,3 +25,6 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: !!int ${{secrets.OPEN_PR_LIMIT}}
+    ignore:
+      - dependency-name: "typescript"
+        versions: [">=7"]
