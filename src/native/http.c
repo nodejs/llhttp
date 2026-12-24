@@ -164,6 +164,14 @@ int llhttp_should_keep_alive(const llhttp_t* parser) {
     if (!(parser->flags & F_CONNECTION_KEEP_ALIVE)) {
       return 0;
     }
+
+    /* RFC 9112 section 6.1 - an HTTP/1.0 message with a Transfer-Encoding
+     * header field has faulty framing, and the connection has to be closed
+     * after processing it.
+     */
+    if (parser->flags & F_TRANSFER_ENCODING) {
+      return 0;
+    }
   }
 
   return !llhttp_message_needs_eof(parser);
