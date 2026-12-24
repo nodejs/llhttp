@@ -486,3 +486,44 @@ off=66 len=1 span[body]=lf
 off=67 len=1 span[body]=cr
 off=68 len=1 span[body]=lf
 ```
+
+## `Transfer-Encoding` in an HTTP/1.0 message
+
+An HTTP/1.0 message with `Transfer-Encoding` has faulty framing (see RFC 9112
+section 6.1), so the connection is not reused even with `keep-alive`.
+
+<!-- meta={"type": "response"} -->
+```http
+HTTP/1.0 200 OK
+Connection: keep-alive
+Transfer-Encoding: chunked
+
+0
+
+HTTP/1.1 200 OK
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.0"
+off=8 version complete
+off=13 len=2 span[status]="OK"
+off=17 status complete
+off=17 len=10 span[header_field]="Connection"
+off=28 header_field complete
+off=29 len=10 span[header_value]="keep-alive"
+off=41 header_value complete
+off=41 len=17 span[header_field]="Transfer-Encoding"
+off=59 header_field complete
+off=60 len=7 span[header_value]="chunked"
+off=69 header_value complete
+off=71 headers complete status=200 v=1/0 flags=209 content_length=0
+off=74 chunk header len=0
+off=76 chunk complete
+off=76 message complete
+off=77 error code=5 reason="Data after `Connection: close`"
+```

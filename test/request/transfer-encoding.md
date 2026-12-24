@@ -1331,3 +1331,97 @@ off=68 chunk header len=0
 off=70 chunk complete
 off=70 message complete
 ```
+
+## `Transfer-Encoding` in an HTTP/1.0 message
+
+An HTTP/1.0 message with `Transfer-Encoding` has faulty framing (see RFC 9112
+section 6.1), so the connection is not reused even with `keep-alive`.
+
+<!-- meta={"type": "request"} -->
+```http
+POST /first HTTP/1.0
+Connection: keep-alive
+Transfer-Encoding: chunked
+
+0
+
+GET /second HTTP/1.1
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=6 span[url]="/first"
+off=12 url complete
+off=12 len=4 span[protocol]="HTTP"
+off=16 protocol complete
+off=17 len=3 span[version]="1.0"
+off=20 version complete
+off=22 len=10 span[header_field]="Connection"
+off=33 header_field complete
+off=34 len=10 span[header_value]="keep-alive"
+off=46 header_value complete
+off=46 len=17 span[header_field]="Transfer-Encoding"
+off=64 header_field complete
+off=65 len=7 span[header_value]="chunked"
+off=74 header_value complete
+off=76 headers complete method=3 v=1/0 flags=209 content_length=0
+off=79 chunk header len=0
+off=81 chunk complete
+off=81 message complete
+off=82 error code=5 reason="Data after `Connection: close`"
+```
+
+## `Transfer-Encoding` in an HTTP/1.0 message (lenient)
+
+<!-- meta={"type": "request-lenient-keep-alive"} -->
+```http
+POST /first HTTP/1.0
+Connection: keep-alive
+Transfer-Encoding: chunked
+
+0
+
+GET /second HTTP/1.1
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=6 span[url]="/first"
+off=12 url complete
+off=12 len=4 span[protocol]="HTTP"
+off=16 protocol complete
+off=17 len=3 span[version]="1.0"
+off=20 version complete
+off=22 len=10 span[header_field]="Connection"
+off=33 header_field complete
+off=34 len=10 span[header_value]="keep-alive"
+off=46 header_value complete
+off=46 len=17 span[header_field]="Transfer-Encoding"
+off=64 header_field complete
+off=65 len=7 span[header_value]="chunked"
+off=74 header_value complete
+off=76 headers complete method=3 v=1/0 flags=209 content_length=0
+off=79 chunk header len=0
+off=81 chunk complete
+off=81 message complete
+off=81 reset
+off=81 message begin
+off=81 len=3 span[method]="GET"
+off=84 method complete
+off=85 len=7 span[url]="/second"
+off=93 url complete
+off=93 len=4 span[protocol]="HTTP"
+off=97 protocol complete
+off=98 len=3 span[version]="1.1"
+off=101 version complete
+off=105 headers complete method=1 v=1/1 flags=0 content_length=0
+off=105 message complete
+```
