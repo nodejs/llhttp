@@ -190,6 +190,18 @@ off=0 len=4 span[url.schema]="http"
 off=12 error code=7 reason="Double @ in url"
 ```
 
+## Second `@` after userinfo
+
+<!-- meta={"noScan": true} -->
+```url
+http://a:b@evil.com@host.com/
+```
+
+```log
+off=0 len=4 span[url.schema]="http"
+off=20 error code=7 reason="Double @ in url"
+```
+
 ## Proxy basic auth with url encoded space
 
 ```url
