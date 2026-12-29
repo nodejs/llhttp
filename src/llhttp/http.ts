@@ -456,8 +456,10 @@ export class HTTP {
     url.exit.toHTTP
       .otherwise(onUrlCompleteHTTP);
 
+    // HTTP/0.9 has no header section: the request line is the whole
+    // request, so complete the message instead of parsing headers.
     const onUrlCompleteHTTP09 = this.invokePausable(
-      'on_url_complete', ERROR.CB_URL_COMPLETE, n('headers_start'),
+      'on_url_complete', ERROR.CB_URL_COMPLETE, this.headersCompleted(),
     );
 
     const toHTTP09 = this.update('http_major', 0,
