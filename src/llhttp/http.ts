@@ -245,6 +245,8 @@ export class HTTP {
     p.property('i16', 'flags');
     p.property('i16', 'status_code');
     p.property('i8', 'initial_message_completed');
+    // Keep this byte in the padding before settings so existing offsets stay unchanged.
+    p.property('i8', 'initial_type');
 
     // Verify defaults
     assert.strictEqual(FINISH.SAFE, 0);

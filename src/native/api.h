@@ -103,8 +103,9 @@ int llhttp_get_status_code(llhttp_t* parser);
 LLHTTP_EXPORT
 uint8_t llhttp_get_upgrade(llhttp_t* parser);
 
-/* Reset an already initialized parser back to the start state, preserving the
- * existing parser type, callback settings, user data, and lenient flags.
+/* Reset an initialized parser to the type passed to llhttp_init(), preserving
+ * callback settings, user data, and lenient flags. An HTTP_BOTH parser can
+ * detect the message type again after reset.
  */
 LLHTTP_EXPORT
 void llhttp_reset(llhttp_t* parser);

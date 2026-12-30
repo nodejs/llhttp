@@ -35,6 +35,7 @@ void llhttp_init(llhttp_t* parser, llhttp_type_t type,
   llhttp__internal_init(parser);
 
   parser->type = type;
+  parser->initial_type = type;
   parser->settings = (void*) settings;
 }
 
@@ -108,15 +109,10 @@ uint8_t llhttp_get_upgrade(llhttp_t* parser) {
 
 
 void llhttp_reset(llhttp_t* parser) {
-  llhttp_type_t type = parser->type;
-  const llhttp_settings_t* settings = parser->settings;
   void* data = parser->data;
   uint16_t lenient_flags = parser->lenient_flags;
 
-  llhttp__internal_init(parser);
-
-  parser->type = type;
-  parser->settings = (void*) settings;
+  llhttp_init(parser, parser->initial_type, parser->settings);
   parser->data = data;
   parser->lenient_flags = lenient_flags;
 }
