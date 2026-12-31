@@ -326,8 +326,8 @@ off=0 len=3 span[method]="GET"
 off=3 method complete
 off=4 len=1 span[url]="/"
 off=7 url complete
-off=9 headers complete method=1 v=0/9 flags=0 content_length=0
-off=9 message complete
+off=7 headers complete method=1 v=0/9 flags=0 content_length=0
+off=7 message complete
 ```
 
 ## No HTTP version with bare LF
@@ -358,8 +358,29 @@ off=0 len=3 span[method]="GET"
 off=3 method complete
 off=4 len=1 span[url]="/"
 off=6 url complete
-off=7 headers complete method=1 v=0/9 flags=0 content_length=0
-off=7 message complete
+off=6 headers complete method=1 v=0/9 flags=0 content_length=0
+off=6 message complete
+```
+
+## No HTTP version with header fields
+
+<!-- meta={"type": "request"} -->
+```http
+GET /a
+Content-Length: 5
+
+hello
+```
+
+```log
+off=0 message begin
+off=0 len=3 span[method]="GET"
+off=3 method complete
+off=4 len=2 span[url]="/a"
+off=8 url complete
+off=8 headers complete method=1 v=0/9 flags=0 content_length=0
+off=8 message complete
+off=9 error code=5 reason="Data after `Connection: close`"
 ```
 
 ## Line folding in header value with CRLF
