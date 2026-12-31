@@ -176,8 +176,9 @@ Returns `1` if request includes the `Connection: upgrade` header.
 
 ### `void llhttp_reset(llhttp_t* parser)`
 
-Reset an already initialized parser back to the start state, preserving the 
-existing parser type, callback settings, user data, and lenient flags.
+Reset an initialized parser to the type passed to `llhttp_init()`, preserving
+callback settings, user data, and lenient flags. An `HTTP_BOTH` parser can
+detect the message type again after reset.
 
 ### `void llhttp_settings_init(llhttp_settings_t* settings)`
 
