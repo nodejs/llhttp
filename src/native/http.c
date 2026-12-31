@@ -49,18 +49,16 @@ int llhttp__after_headers_complete(llhttp_t* parser, const char* p,
     return 1;
   }
 
-  if (parser->type == HTTP_RESPONSE && parser->status_code == 100) {
-    /* No body, restart as the message is complete */
-    return 0;
-  }
-
-  /* See RFC 2616 section 4.4 */
+  /* See RFC 9112 section 6.3: such a response ends at the first empty line
+   * after the header fields whatever `Content-Length` or `Transfer-Encoding`
+   * say, so the status code alone decides the framing. Same set of codes as
+   * `llhttp_message_needs_eof` below.
+   */
   if (
     parser->flags & F_SKIPBODY ||         /* response to a HEAD request */
     (
       parser->type == HTTP_RESPONSE && (
-        parser->status_code == 102 ||     /* Processing */
-        parser->status_code == 103 ||     /* Early Hints */
+        parser->status_code / 100 == 1 || /* 1xx e.g. Continue */
         parser->status_code == 204 ||     /* No Content */
         parser->status_code == 304        /* Not Modified */
       )

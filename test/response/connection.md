@@ -610,6 +610,100 @@ off=114 chunk complete
 off=117 chunk header len=0
 ```
 
+## HTTP 199 with Content-Length
+
+<!-- meta={"type": "response"} -->
+```http
+HTTP/1.1 199 Miscellaneous Warning
+Content-Length: 10
+
+
+HTTP/1.1 200 OK
+Content-Length: 5
+
+hello
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.1"
+off=8 version complete
+off=13 len=21 span[status]="Miscellaneous Warning"
+off=36 status complete
+off=36 len=14 span[header_field]="Content-Length"
+off=51 header_field complete
+off=52 len=2 span[header_value]="10"
+off=56 header_value complete
+off=58 headers complete status=199 v=1/1 flags=20 content_length=10
+off=58 message complete
+off=60 reset
+off=60 message begin
+off=60 len=4 span[protocol]="HTTP"
+off=64 protocol complete
+off=65 len=3 span[version]="1.1"
+off=68 version complete
+off=73 len=2 span[status]="OK"
+off=77 status complete
+off=77 len=14 span[header_field]="Content-Length"
+off=92 header_field complete
+off=93 len=1 span[header_value]="5"
+off=96 header_value complete
+off=98 headers complete status=200 v=1/1 flags=20 content_length=5
+off=98 len=5 span[body]="hello"
+off=103 message complete
+```
+
+## HTTP 199 with Transfer-Encoding
+
+<!-- meta={"type": "response"} -->
+```http
+HTTP/1.1 199 Miscellaneous Warning
+Transfer-Encoding: chunked
+
+HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+
+5
+hello
+0
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.1"
+off=8 version complete
+off=13 len=21 span[status]="Miscellaneous Warning"
+off=36 status complete
+off=36 len=17 span[header_field]="Transfer-Encoding"
+off=54 header_field complete
+off=55 len=7 span[header_value]="chunked"
+off=64 header_value complete
+off=66 headers complete status=199 v=1/1 flags=208 content_length=0
+off=66 message complete
+off=66 reset
+off=66 message begin
+off=66 len=4 span[protocol]="HTTP"
+off=70 protocol complete
+off=71 len=3 span[version]="1.1"
+off=74 version complete
+off=79 len=2 span[status]="OK"
+off=83 status complete
+off=83 len=17 span[header_field]="Transfer-Encoding"
+off=101 header_field complete
+off=102 len=7 span[header_value]="chunked"
+off=111 header_value complete
+off=113 headers complete status=200 v=1/1 flags=208 content_length=0
+off=116 chunk header len=5
+off=116 len=5 span[body]="hello"
+off=123 chunk complete
+off=126 chunk header len=0
+```
+
 ## HTTP 100 first, then 400
 
 <!-- meta={"type": "response"} -->
