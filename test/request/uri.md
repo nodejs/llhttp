@@ -242,6 +242,22 @@ off=58 headers complete method=1 v=1/1 flags=0 content_length=0
 off=58 message complete
 ```
 
+## Second `@` in the authority
+
+<!-- meta={"type": "request", "noScan": true} -->
+```http
+GET http://a:b@evil.com@hypnotoad.org/ HTTP/1.1
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=3 span[method]="GET"
+off=3 method complete
+off=24 error code=7 reason="Double @ in url"
+```
+
 ## Space in URI
 
 <!-- meta={"type": "request", "noScan": true} -->

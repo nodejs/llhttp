@@ -96,8 +96,10 @@ export class URL {
       node
         .peek('/', this.spanEnd('host', this.spanStart('path').skipTo(path)))
         .match('?', this.spanEnd('host', this.spanStart('query', query)))
-        .match(USERINFO_CHARS, server)
-        .match([ '[', ']' ], server)
+        // Stay in the current node, so that `serverWithAt` keeps rejecting a
+        // further `@` for the rest of the authority.
+        .match(USERINFO_CHARS, node)
+        .match([ '[', ']' ], node)
         .otherwise(p.error(ERROR.INVALID_URL, 'Unexpected char in url server'));
 
       if (node !== serverWithAt) {
