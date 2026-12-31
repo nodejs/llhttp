@@ -165,6 +165,56 @@ off=80 skip body
 off=80 message complete
 ```
 
+## Content-Length reset when no body is received and keep-alive is disabled (lenient)
+
+<!-- meta={"type": "response-lenient-keep-alive", "skipBody": true} -->
+```http
+HTTP/1.1 200 OK
+Content-Length: 123
+Connection: close
+
+HTTP/1.1 200 OK
+Content-Length: 456
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.1"
+off=8 version complete
+off=13 len=2 span[status]="OK"
+off=17 status complete
+off=17 len=14 span[header_field]="Content-Length"
+off=32 header_field complete
+off=33 len=3 span[header_value]="123"
+off=38 header_value complete
+off=38 len=10 span[header_field]="Connection"
+off=49 header_field complete
+off=50 len=5 span[header_value]="close"
+off=57 header_value complete
+off=59 headers complete status=200 v=1/1 flags=22 content_length=123
+off=59 skip body
+off=59 message complete
+off=59 reset
+off=59 message begin
+off=59 len=4 span[protocol]="HTTP"
+off=63 protocol complete
+off=64 len=3 span[version]="1.1"
+off=67 version complete
+off=72 len=2 span[status]="OK"
+off=76 status complete
+off=76 len=14 span[header_field]="Content-Length"
+off=91 header_field complete
+off=92 len=3 span[header_value]="456"
+off=97 header_value complete
+off=99 headers complete status=200 v=1/1 flags=20 content_length=456
+off=99 skip body
+off=99 message complete
+```
+
 ## Tabs in `Content-Length` (surrounding)
 
 <!-- meta={"type": "response"} -->
