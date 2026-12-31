@@ -642,6 +642,58 @@ off=112 headers complete status=500 v=1/1 flags=22 content_length=0
 off=112 message complete
 ```
 
+## Control character in reason-phrase (relaxed)
+
+<!-- meta={"type": "response-lenient-header-value-relaxed"} -->
+```http
+HTTP/1.1 200 OK\fevil
+Content-Length: 0
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.1"
+off=8 version complete
+off=13 len=7 span[status]="OK\fevil"
+off=22 status complete
+off=22 len=14 span[header_field]="Content-Length"
+off=37 header_field complete
+off=38 len=1 span[header_value]="0"
+off=41 header_value complete
+off=43 headers complete status=200 v=1/1 flags=20 content_length=0
+off=43 message complete
+```
+
+## Control character in reason-phrase (lenient)
+
+<!-- meta={"type": "response-lenient-headers"} -->
+```http
+HTTP/1.1 200 OK\fevil
+Content-Length: 0
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[protocol]="HTTP"
+off=4 protocol complete
+off=5 len=3 span[version]="1.1"
+off=8 version complete
+off=13 len=7 span[status]="OK\fevil"
+off=22 status complete
+off=22 len=14 span[header_field]="Content-Length"
+off=37 header_field complete
+off=38 len=1 span[header_value]="0"
+off=41 header_value complete
+off=43 headers complete status=200 v=1/1 flags=20 content_length=0
+off=43 message complete
+```
+
 ## HTTP version 0.9
 
 <!-- meta={"type": "response"} -->

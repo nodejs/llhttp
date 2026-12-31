@@ -42,6 +42,9 @@ const NODES = [
   'res_status_code_otherwise',
   'res_status_start',
   'res_status',
+  'res_status_otherwise',
+  'res_status_lenient',
+  'res_status_relaxed',
   'res_line_almost_done',
 
   'req_first_space_before_url',
@@ -410,7 +413,27 @@ export class HTTP {
     n('res_status_start')
       .otherwise(span.status.start(n('res_status')));
 
+    const invalidStatusChar = span.status.end(
+      p.error(ERROR.INVALID_STATUS, 'Invalid character in response status'));
+
+    // A reason-phrase is `*( HTAB / SP / VCHAR / obs-text )`
+    // (https://www.rfc-editor.org/rfc/rfc9112#section-4), the same byte set
+    // llhttp accepts in a header value, so the two flags that relax that set
+    // relax this one as well.
+    // LENIENT.HEADERS: accepts anything but CR and LF
+    // LENIENT.HEADER_VALUE_RELAXED: accepts the extra control characters
+    const checkLenientStatus = this.testLenientFlags(LENIENT_FLAGS.HEADERS, {
+      1: n('res_status_lenient'),
+    }, this.testLenientFlags(LENIENT_FLAGS.HEADER_VALUE_RELAXED, {
+      1: n('res_status_relaxed'),
+    }, invalidStatusChar));
+
+    // Split for performance reasons, the same way `header_value` is
     n('res_status')
+      .match(HEADER_CHARS, n('res_status'))
+      .otherwise(n('res_status_otherwise'));
+
+    n('res_status_otherwise')
       .peek('\r', span.status.end().skipTo(n('res_line_almost_done')))
       .peek(
         '\n',
@@ -421,7 +444,16 @@ export class HTTP {
           ),
         ),
       )
+      .otherwise(checkLenientStatus);
+
+    n('res_status_lenient')
       .skipTo(n('res_status'));
+
+    // After consuming a relaxed byte, return to the ordinary scanner, as
+    // `header_value_relaxed` does.
+    n('res_status_relaxed')
+      .match(RELAXED_HEADER_CHARS, n('res_status'))
+      .otherwise(invalidStatusChar);
 
     n('res_line_almost_done')
       .match('\n', onStatusComplete)

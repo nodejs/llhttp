@@ -285,8 +285,9 @@ Returns textual name of HTTP status.
 ### `void llhttp_set_lenient_headers(llhttp_t* parser, int enabled)`
 
 Enables/disables lenient header value parsing (disabled by default).
-Lenient parsing disables header value token checks, extending llhttp's
-protocol support to highly non-compliant clients/server. 
+Lenient parsing disables the token checks on header values and on the
+response reason-phrase, extending llhttp's protocol support to highly
+non-compliant clients/server. 
 
 No `HPE_INVALID_HEADER_TOKEN` will be raised for incorrect header values when
 lenient parsing is "on".
@@ -398,10 +399,11 @@ With this flag this check is disabled.
 
 ### `void llhttp_set_lenient_header_value_relaxed(llhttp_t* parser, int enabled)`
 
-Enables/disables relaxed handling of control characters in header values.
+Enables/disables relaxed handling of control characters in header values and
+in the response reason-phrase.
 
-Normally `llhttp` would error when header values contain characters not in the valid set (HTAB, SP, VCHAR, OBS_TEXT). With
-this flag, control characters (except for NULL, CR & LF) will be accepted in header values.
+Normally `llhttp` would error when a header value or the response reason-phrase contains characters not in the valid set
+(HTAB, SP, VCHAR, OBS_TEXT). With this flag, control characters (except for NULL, CR & LF) will be accepted in both.
 
 This does not create any known security issue, but does allow content considered 'invalid' by
 [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#name-field-values) and so should be avoided by default.

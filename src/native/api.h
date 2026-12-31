@@ -224,8 +224,9 @@ const char* llhttp_status_name(llhttp_status_t status);
 
 /* Enables/disables lenient header value parsing (disabled by default).
  *
- * Lenient parsing disables header value token checks, extending llhttp's
- * protocol support to highly non-compliant clients/server. No
+ * Lenient parsing disables the token checks on header values and on the
+ * response reason-phrase, extending llhttp's protocol support to highly
+ * non-compliant clients/server. No
  * `HPE_INVALID_HEADER_TOKEN` will be raised for incorrect header values when
  * lenient parsing is "on".
  *
@@ -355,7 +356,8 @@ void llhttp_set_lenient_optional_crlf_after_chunk(llhttp_t* parser, int enabled)
 LLHTTP_EXPORT
 void llhttp_set_lenient_spaces_after_chunk_size(llhttp_t* parser, int enabled);
 
-/* Enables/disables relaxed handling of unusual characters in header values.
+/* Enables/disables relaxed handling of unusual characters in header values
+ * and in the response reason-phrase.
  *
  * RFC 9110 describes NULL, CR and LF as 'dangerous' and says they MUST be
  * rejected, while other control characters are merely 'invalid' and discouraged,
