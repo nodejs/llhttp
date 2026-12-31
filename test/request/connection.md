@@ -554,6 +554,57 @@ off=134 message complete
 off=139 error code=5 reason="Data after `Connection: close`"
 ```
 
+### CRLF between requests, `keep-alive` before `close` (HTTP/1.0)
+
+A `close` option in the message overrides a `keep-alive` option in the same
+message, on HTTP/1.0 just as on HTTP/1.1.
+
+<!-- meta={"type": "request" } -->
+```http
+POST / HTTP/1.0
+Host: www.example.com
+Content-Type: application/x-www-form-urlencoded
+Content-Length: 4
+Connection: keep-alive, close
+
+q=42
+
+GET / HTTP/1.1
+```
+_Note the trailing CRLF above_
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=1 span[url]="/"
+off=7 url complete
+off=7 len=4 span[protocol]="HTTP"
+off=11 protocol complete
+off=12 len=3 span[version]="1.0"
+off=15 version complete
+off=17 len=4 span[header_field]="Host"
+off=22 header_field complete
+off=23 len=15 span[header_value]="www.example.com"
+off=40 header_value complete
+off=40 len=12 span[header_field]="Content-Type"
+off=53 header_field complete
+off=54 len=33 span[header_value]="application/x-www-form-urlencoded"
+off=89 header_value complete
+off=89 len=14 span[header_field]="Content-Length"
+off=104 header_field complete
+off=105 len=1 span[header_value]="4"
+off=108 header_value complete
+off=108 len=10 span[header_field]="Connection"
+off=119 header_field complete
+off=120 len=17 span[header_value]="keep-alive, close"
+off=139 header_value complete
+off=141 headers complete method=3 v=1/0 flags=23 content_length=4
+off=141 len=4 span[body]="q=42"
+off=145 message complete
+off=150 error code=5 reason="Data after `Connection: close`"
+```
+
 ### CRLF between requests, explicit `close` (lenient)
 
 Loose mode is more lenient, and allows further requests.

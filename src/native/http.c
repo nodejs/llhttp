@@ -154,16 +154,19 @@ int llhttp_message_needs_eof(const llhttp_t* parser) {
 
 
 int llhttp_should_keep_alive(const llhttp_t* parser) {
-  if (parser->http_major > 0 && parser->http_minor > 0) {
-    /* HTTP/1.1 */
-    if (parser->flags & F_CONNECTION_CLOSE) {
-      return 0;
-    }
-  } else {
-    /* HTTP/1.0 or earlier */
-    if (!(parser->flags & F_CONNECTION_KEEP_ALIVE)) {
-      return 0;
-    }
+  /* See RFC 9112 section 9.6 - `close` announces that the sender closes the
+   * connection once the message is complete. It holds for every protocol
+   * version, and it overrides a `keep-alive` option carried by the same
+   * message.
+   */
+  if (parser->flags & F_CONNECTION_CLOSE) {
+    return 0;
+  }
+
+  /* HTTP/1.0 and earlier are not persistent unless asked for */
+  if (!(parser->http_major > 0 && parser->http_minor > 0) &&
+      !(parser->flags & F_CONNECTION_KEEP_ALIVE)) {
+    return 0;
   }
 
   return !llhttp_message_needs_eof(parser);
