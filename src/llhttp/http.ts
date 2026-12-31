@@ -621,11 +621,34 @@ export class HTTP {
       }).otherwise(otherwise);
     };
 
+    /* https://www.rfc-editor.org/rfc/rfc9110.html#section-6.5.1, paragraph 3.
+     *
+     * A recipient MUST NOT merge a trailer field into a header
+     * section unless the recipient understands the corresponding header
+     * field definition and that definition explicitly permits and defines
+     * how trailer field values can be safely merged.
+     *
+     * Every field llhttp recognizes carries framing, routing or connection
+     * state that the header section already settled, and none of their
+     * definitions permit merging, so reject them when they show up in the
+     * trailer section instead of applying them to the finished message.
+     */
+    const forbidInTrailers = (otherwise: Node) => {
+      return this.testFlags(FLAGS.TRAILING, {
+        1: p.error(ERROR.INVALID_HEADER_TOKEN,
+          'Unexpected header field in trailers'),
+      }, otherwise);
+    };
+
     const onHeaderFieldComplete = this.invokePausable(
       'on_header_field_complete', ERROR.CB_HEADER_FIELD_COMPLETE,
       this.load('header_state', {
-        [HEADER_STATE.TRANSFER_ENCODING]: checkInvalidTransferEncoding(n('header_value_discard_ws')),
-        [HEADER_STATE.CONTENT_LENGTH]: checkInvalidContentLength(n('header_value_discard_ws')),
+        [HEADER_STATE.CONNECTION]: forbidInTrailers(n('header_value_discard_ws')),
+        [HEADER_STATE.UPGRADE]: forbidInTrailers(n('header_value_discard_ws')),
+        [HEADER_STATE.TRANSFER_ENCODING]: forbidInTrailers(
+          checkInvalidTransferEncoding(n('header_value_discard_ws'))),
+        [HEADER_STATE.CONTENT_LENGTH]: forbidInTrailers(
+          checkInvalidContentLength(n('header_value_discard_ws'))),
       }, 'header_value_discard_ws'),
     );
 
