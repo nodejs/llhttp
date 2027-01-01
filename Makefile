@@ -67,7 +67,7 @@ build/c/llhttp_sse42.o: build/c/llhttp_sse42.c build/c/llhttp.c
 	$(CLANG) $(CFLAGS) -msse4.2 $(INCLUDES) -c $< -o $@
 
 build/native/%.o: src/native/%.c build/llhttp.h src/native/api.h \
-		build/native
+		| build/native
 	$(CLANG) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 build/llhttp.h: generate
