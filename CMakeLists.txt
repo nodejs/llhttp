@@ -75,7 +75,7 @@ function(config_library target)
   set_target_properties(${target} PROPERTIES
     OUTPUT_NAME llhttp
     VERSION ${PROJECT_VERSION}
-    SOVERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    SOVERSION ${PROJECT_VERSION_MAJOR}
     PUBLIC_HEADER ${LLHTTP_HEADERS}
   )
 
