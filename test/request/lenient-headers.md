@@ -153,3 +153,99 @@ off=94 len=1 span[body]="A"
 off=97 chunk complete
 off=100 chunk header len=0
 ```
+
+### Header value ended by LF without CR (lenient)
+
+`LENIENT_HEADERS` widens the set of bytes a header value may hold. It does not
+relax the CRLF framing of a header line, which
+`llhttp_set_lenient_optional_cr_before_lf()` governs, so the form feed below
+does not let the bare LF end the value.
+
+<!-- meta={"type": "request-lenient-headers"} -->
+```http
+POST / HTTP/1.1
+Connection: Close
+Host: localhost:5000
+x: \f\nTransfer-Encoding: chunked
+
+1
+A
+0
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=1 span[url]="/"
+off=7 url complete
+off=7 len=4 span[protocol]="HTTP"
+off=11 protocol complete
+off=12 len=3 span[version]="1.1"
+off=15 version complete
+off=17 len=10 span[header_field]="Connection"
+off=28 header_field complete
+off=29 len=5 span[header_value]="Close"
+off=36 header_value complete
+off=36 len=4 span[header_field]="Host"
+off=41 header_field complete
+off=42 len=14 span[header_value]="localhost:5000"
+off=58 header_value complete
+off=58 len=1 span[header_field]="x"
+off=60 header_field complete
+off=61 len=1 span[header_value]="\f"
+off=62 error code=25 reason="Missing expected CR after header value"
+```
+
+### Header value ended by LF without CR (lenient, optional CR before LF)
+
+<!-- meta={"type": "request-lenient-all"} -->
+```http
+POST / HTTP/1.1
+Connection: Close
+Host: localhost:5000
+x: \f\nTransfer-Encoding: chunked
+
+1
+A
+0
+
+
+```
+
+```log
+off=0 message begin
+off=0 len=4 span[method]="POST"
+off=4 method complete
+off=5 len=1 span[url]="/"
+off=7 url complete
+off=7 len=4 span[protocol]="HTTP"
+off=11 protocol complete
+off=12 len=3 span[version]="1.1"
+off=15 version complete
+off=17 len=10 span[header_field]="Connection"
+off=28 header_field complete
+off=29 len=5 span[header_value]="Close"
+off=36 header_value complete
+off=36 len=4 span[header_field]="Host"
+off=41 header_field complete
+off=42 len=14 span[header_value]="localhost:5000"
+off=58 header_value complete
+off=58 len=1 span[header_field]="x"
+off=60 header_field complete
+off=61 len=1 span[header_value]="\f"
+off=63 header_value complete
+off=63 len=17 span[header_field]="Transfer-Encoding"
+off=81 header_field complete
+off=82 len=7 span[header_value]="chunked"
+off=91 header_value complete
+off=93 headers complete method=3 v=1/1 flags=20a content_length=0
+off=96 chunk header len=1
+off=96 len=1 span[body]="A"
+off=99 chunk complete
+off=102 chunk header len=0
+off=104 chunk complete
+off=104 message complete
+```
