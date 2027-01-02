@@ -866,6 +866,9 @@ export class HTTP {
       1: n('header_value_relaxed'),
     }, span.headerValue.end(p.error(ERROR.INVALID_HEADER_TOKEN, 'Invalid header value char'))));
 
+    const missingCRBeforeLF = p.error(
+      ERROR.CR_EXPECTED, 'Missing expected CR after header value');
+
     n('header_value_otherwise')
       .peek('\r', span.headerValue.end().skipTo(n('header_value_almost_done')))
       .peek(
@@ -873,7 +876,7 @@ export class HTTP {
         span.headerValue.end(
           checkIfAllowLFWithoutCR(
             n('header_value_almost_done'),
-            p.error(ERROR.CR_EXPECTED, 'Missing expected CR after header value'),
+            missingCRBeforeLF,
           ),
         ),
       )
@@ -881,7 +884,15 @@ export class HTTP {
 
     n('header_value_lenient')
       .peek('\r', span.headerValue.end().skipTo(n('header_value_almost_done')))
-      .peek('\n', span.headerValue.end(n('header_value_almost_done')))
+      .peek(
+        '\n',
+        span.headerValue.end(
+          checkIfAllowLFWithoutCR(
+            n('header_value_almost_done'),
+            missingCRBeforeLF,
+          ),
+        ),
+      )
       .skipTo(n('header_value_lenient'));
 
     // After consuming a relaxed byte, return to the ordinary fast path.
